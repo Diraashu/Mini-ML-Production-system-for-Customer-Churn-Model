@@ -20,11 +20,21 @@ Primary Metric
 Secondary metric: 
 Accuracy — an easy-to-communicate sanity check. However, only ~27% of customers in this dataset churn, so accuracy alone is misleading: a useless model that predicts "no one churns" would still score ~73% accuracy. This class imbalance is why ROC-AUC is primary.
 
-Feature	Type	Offline or Online?	Why
-tenure_bucket	binning	Online	derived instantly from tenure in the request
-num_services	aggregation	Online	counted from service fields in the request
-avg_monthly_spend	ratio	Offline	needs TotalCharges from billing history → nightly feature table, looked up at serving
-is_new_customer	flag	Online	simple threshold on tenure
-auto_payment	flag	Online	derived from payment method in request
-spend_per_service	ratio	Online	ratio of request fields
-raining–serving skew is avoided because both the training pipeline and the serving API call the same clean() and build_features() functions from src/ml/ — features are computed by one shared code path, never re-implemented. Remaining transformations (one-hot encoding, scaling) will live inside the saved sklearn pipeline so they also travel with the model
+## Feature Design
+
+| Feature | Type | Offline or Online? | Why |
+|---|---|---|---|
+| tenure_bucket | binning | Online | derived instantly from tenure in the request |
+| num_services | aggregation | Online | counted from service fields in the request |
+| avg_monthly_spend | ratio | Offline | needs TotalCharges from billing history, so it is batch-computed nightly into a feature table and looked up at serving time |
+| is_new_customer | flag | Online | simple threshold on tenure |
+| auto_payment | flag | Online | derived from payment method in the request |
+| spend_per_service | ratio | Online | ratio of request fields |
+
+### Avoiding training-serving skew
+
+Both the training pipeline and the serving API call the same `clean()` and
+`build_features()` functions from `src/ml/`, so features are computed by one
+shared code path and never re-implemented. Remaining transformations
+(one-hot encoding, scaling) live inside the saved sklearn pipeline, so they
+travel with the model artifact.
