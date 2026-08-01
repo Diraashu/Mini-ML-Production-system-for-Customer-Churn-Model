@@ -27,3 +27,4 @@ avg_monthly_spend	ratio	Offline	needs TotalCharges from billing history → nigh
 is_new_customer	flag	Online	simple threshold on tenure
 auto_payment	flag	Online	derived from payment method in request
 spend_per_service	ratio	Online	ratio of request fields
+raining–serving skew is avoided because both the training pipeline and the serving API call the same clean() and build_features() functions from src/ml/ — features are computed by one shared code path, never re-implemented. Remaining transformations (one-hot encoding, scaling) will live inside the saved sklearn pipeline so they also travel with the model
