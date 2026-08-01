@@ -20,4 +20,10 @@ Primary Metric
 Secondary metric: 
 Accuracy — an easy-to-communicate sanity check. However, only ~27% of customers in this dataset churn, so accuracy alone is misleading: a useless model that predicts "no one churns" would still score ~73% accuracy. This class imbalance is why ROC-AUC is primary.
 
-
+Feature	Type	Offline or Online?	Why
+tenure_bucket	binning	Online	derived instantly from tenure in the request
+num_services	aggregation	Online	counted from service fields in the request
+avg_monthly_spend	ratio	Offline	needs TotalCharges from billing history → nightly feature table, looked up at serving
+is_new_customer	flag	Online	simple threshold on tenure
+auto_payment	flag	Online	derived from payment method in request
+spend_per_service	ratio	Online	ratio of request fields
