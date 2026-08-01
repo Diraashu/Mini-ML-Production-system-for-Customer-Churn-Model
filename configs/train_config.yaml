@@ -1,10 +1,11 @@
 data:
-  raw_path: data/raw/WA_Fn-UseC_-Telco-Customer-Churn.csv
+  train_path: data/training_data.csv
   target: Churn
   test_size: 0.2
   random_state: 42
 model:
   version: "0.1.0"
+  type: logistic_regression
 paths:
   models_dir: models
   eval_dir: artifacts/eval
