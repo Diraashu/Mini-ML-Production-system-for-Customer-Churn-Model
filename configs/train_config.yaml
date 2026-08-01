@@ -9,3 +9,8 @@ model:
 paths:
   models_dir: models
   eval_dir: artifacts/eval
+promotion:
+  baseline_type: logistic_regression
+  candidate_type: random_forest
+  min_auc: 0.80          # candidate must clear this bar
+  max_auc_drop: 0.01     # and not trail baseline by more than this

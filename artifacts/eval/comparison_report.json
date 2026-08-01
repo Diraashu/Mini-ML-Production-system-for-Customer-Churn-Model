@@ -1,0 +1,16 @@
+{
+  "compared_at": "2026-08-01T23:10:01.953634",
+  "baseline": {
+    "model_type": "logistic_regression",
+    "roc_auc": 0.8462,
+    "accuracy": 0.7991
+  },
+  "candidate": {
+    "model_type": "random_forest",
+    "roc_auc": 0.8229,
+    "accuracy": 0.775
+  },
+  "rule": "promote if candidate AUC >= 0.8 and >= baseline AUC - 0.01",
+  "decision": "KEEP baseline",
+  "production_model": "logistic_regression"
+}
