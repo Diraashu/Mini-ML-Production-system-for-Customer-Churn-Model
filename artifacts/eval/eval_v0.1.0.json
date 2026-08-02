@@ -1,7 +1,7 @@
 {
   "model_version": "0.1.0",
   "model_type": "logistic_regression",
-  "trained_at": "2026-08-01T22:58:05.870273",
+  "trained_at": "2026-08-02T11:26:08.641706",
   "n_train": 5634,
   "n_test": 1409,
   "roc_auc": 0.8462,

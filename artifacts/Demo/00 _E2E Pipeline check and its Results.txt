@@ -1,0 +1,151 @@
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\Ashvardh\AppData\Local\Python\pythoncore-3.14-64\python.exe
+cachedir: .pytest_cache                                                 
+rootdir: C:\Users\Ashvardh\Documents\GitHub\Mini-ML-Production-system-for-Customer-Churn-Model
+plugins: anyio-4.14.2                                                       
+collected 6 items                                                                                                                                                         
+                                                                                    
+tests/test_data.py::test_blank_totalcharges_becomes_zero PASSED                                                                                                     [ 16%]
+tests/test_data.py::test_churn_becomes_binary PASSED                                                                                                                [ 33%]
+tests/test_data.py::test_customer_id_dropped PASSED                                                                                                                 [ 50%]
+tests/test_features.py::test_new_customer_no_nan PASSED                                                                                                             [ 66%]
+tests/test_features.py::test_num_services_counts_yes PASSED                                                                                                         [ 83%]
+tests/test_features.py::test_tenure_bucket_labels PASSED                                                                                                            [100%]
+
+=========================================================================== 6 passed in 5.02s ============================================================================
+PS C:\Users\Ashvardh\Documents\GitHub\Mini-ML-Production-system-for-Customer-Churn-Model> python scripts/simulate_daily_data.py
+Wrote data/incoming/day_1.csv: 3000 rows
+Wrote data/incoming/day_2.csv: 2500 rows
+Wrote data/incoming/day_3.csv: 1543 rows
+PS C:\Users\Ashvardh\Documents\GitHub\Mini-ML-Production-system-for-Customer-Churn-Model> python scripts/ingest.py 
+No new files to ingest.
+PS C:\Users\Ashvardh\Documents\GitHub\Mini-ML-Production-system-for-Customer-Churn-Model> python scripts/build_features.py 
+Offline feature table saved to data/features.csv
+Rows, columns: (7043, 26)
+
+New feature preview:
+  tenure_bucket  num_services  avg_monthly_spend  is_new_customer  auto_payment  spend_per_service
+0         0-12m             1          29.850000                1             0            14.9250
+1        24-48m             3          55.573529                0             0            14.2375
+2         0-12m             3          54.075000                1             0            13.4625
+3        24-48m             3          40.905556                0             1            10.5750
+4         0-12m             1          75.825000                1             0            35.3500
+PS C:\Users\Ashvardh\Documents\GitHub\Mini-ML-Production-system-for-Customer-Churn-Model> python scripts/train.py --config configs/train_config.yaml
+{
+  "model_version": "0.1.0",
+  "model_type": "logistic_regression",
+  "trained_at": "2026-08-02T11:26:08.641706",
+  "n_train": 5634,
+  "n_test": 1409,
+  "roc_auc": 0.8462,
+  "accuracy": 0.7991
+}
+
+Saved model_v0.1.0.joblib and eval_v0.1.0.json
+PS C:\Users\Ashvardh\Documents\GitHub\Mini-ML-Production-system-for-Customer-Churn-Model> python scripts/compare_models.py 
+{
+  "baseline": {
+    "model_type": "logistic_regression",
+    "roc_auc": 0.8462,
+    "accuracy": 0.7991
+  },
+  "candidate": {
+    "model_type": "random_forest",
+    "roc_auc": 0.8229,
+    "accuracy": 0.775
+  }
+}
+
+DECISION: KEEP baseline
+models/model_current.joblib is now: logistic_regression
+PS C:\Users\Ashvardh\Documents\GitHub\Mini-ML-Production-system-for-Customer-Churn-Model> python scripts/drift_check.py data/incoming/day_3.csv
+{
+  "checked_file": "data/incoming/day_3.csv",
+  "n_rows": 1543,
+  "checks": [
+    {
+      "check": "nulls_tenure",
+      "value": 0
+    },
+    {
+      "check": "nulls_MonthlyCharges",
+      "value": 0
+    },
+    {
+      "check": "nulls_Contract",
+      "value": 0
+    },
+    {
+      "check": "mean_shift_tenure",
+      "train_mean": 32.37,
+      "new_mean": 32.52,
+      "z_score": 0.2
+    },
+    {
+      "check": "mean_shift_MonthlyCharges",
+      "train_mean": 64.76,
+      "new_mean": 63.96,
+      "z_score": 1.0
+    },
+    {
+      "check": "unseen_Contract",
+      "value": []
+    }
+  ],
+  "alerts": [],
+  "status": "OK"
+}
+
+STATUS: OK
+PS C:\Users\Ashvardh\Documents\GitHub\Mini-ML-Production-system-for-Customer-Churn-Model> python scripts/simulate_drift.py
+Wrote data/incoming/day_4_drifted.csv
+PS C:\Users\Ashvardh\Documents\GitHub\Mini-ML-Production-system-for-Customer-Churn-Model> python scripts/drift_check.py data/drift_test/day_4_drifted.csv
+{
+  "checked_file": "data/drift_test/day_4_drifted.csv",
+  "n_rows": 1543,
+  "checks": [
+    {
+      "check": "nulls_tenure",
+      "value": 0
+    },
+    {
+      "check": "nulls_MonthlyCharges",
+      "value": 0
+    },
+    {
+      "check": "nulls_Contract",
+      "value": 0
+    },
+    {
+      "check": "mean_shift_tenure",
+      "train_mean": 32.37,
+      "new_mean": 32.52,
+      "z_score": 0.2
+    },
+    {
+      "check": "mean_shift_MonthlyCharges",
+      "train_mean": 64.76,
+      "new_mean": 83.15,
+      "z_score": 24.0
+    },
+    {
+      "check": "unseen_Contract",
+      "value": []
+    }
+  ],
+  "alerts": [
+    "DRIFT: MonthlyCharges mean moved 64.8 -> 83.2 (z=24.0)"
+  ],
+  "status": "ALERT"
+}
+
+STATUS: ALERT
+
+PS C:\Users\Ashvardh\Documents\GitHub\Mini-ML-Production-system-for-Customer-Churn-Model> python scripts/measure_latency.py
+Requests: 200
+Avg latency: 20.0 ms
+p95 latency: 27.8 ms
+Min / Max:   12.3 / 66.8 ms                                                               python -m uvicorn service.app:app C:\Users\Ashvardh\Documents\GitHub\Mini-ML-Production-system-for-Customer-Churn-Model> 
+INFO:     Started server process [24436]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
