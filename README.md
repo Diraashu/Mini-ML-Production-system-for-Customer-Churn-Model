@@ -38,3 +38,13 @@ Both the training pipeline and the serving API call the same `clean()` and
 shared code path and never re-implemented. Remaining transformations
 (one-hot encoding, scaling) live inside the saved sklearn pipeline, so they
 travel with the model artifact.
+
+## Serving & Inference Pattern
+
+We use a hybrid pattern. A nightly batch job could score all customers for
+the retention team's weekly call list (no human waiting, so latency is not
+critical). But customer service agents need a risk score during a live call,
+so the model is also exposed as an online FastAPI service. The API returns a
+prediction and model_version in ~X ms avg / ~Y ms p95 (200-request test),
+well within the sub-second budget for an agent-facing tool. The model loads
+once at startup, and requests reuse the in-memory pipeline.

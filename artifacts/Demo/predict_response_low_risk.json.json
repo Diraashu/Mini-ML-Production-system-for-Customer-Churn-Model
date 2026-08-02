@@ -1,0 +1,6 @@
+{
+  "churn_probability": 0.0848,
+  "churn_prediction": 0,
+  "model_version": "1.0.0",
+  "model_type": "logistic_regression"
+}
