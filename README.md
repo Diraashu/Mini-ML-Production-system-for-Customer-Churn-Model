@@ -61,3 +61,52 @@ Dashboards: an engineering dashboard (infra + data layers) and a business
 dashboard (churn-flag rate, campaign outcomes). Alerts go to the on-call
 engineer; business-metric alerts also go to the retention manager, since a
 sudden spike in flagged customers may mean a real problem OR a data bug.
+
+## Retraining Strategy
+
+Retraining reuses the existing pipeline end-to-end:
+ingest new data -> drift check -> retrain challenger -> champion-vs-challenger
+comparison -> promote only if the guardrail passes. Three trigger signals:
+
+````
+# Trigger 1: schedule (baseline hygiene)
+if days_since_last_training >= 30:
+    trigger_retraining("scheduled")
+
+# Trigger 2: data drift (leading indicator)
+if drift_report.status == "ALERT" for 2 consecutive daily checks:
+    notify_ml_engineer()          # rule out a data bug first!
+    if confirmed_real_shift:
+        trigger_retraining("drift")
+
+# Trigger 3: performance drop (lagging but definitive)
+# labels arrive ~30 days later; compute AUC on labeled feedback
+if rolling_auc_on_feedback < 0.78:      # 0.08 below offline baseline
+    trigger_retraining("performance")
+````
+
+Every retrained model is a challenger: it must beat the current champion
+under the promotion rule (AUC >= 0.80 and within 0.01 of champion) before
+models/model_current.joblib is replaced. A bad retrain cannot reach users.
+
+## Incident Scenario: upstream price change shifts the data
+
+**What happens:** The company raises prices 30%. MonthlyCharges in incoming
+data no longer matches the training distribution.
+
+**Detection:** The nightly drift check fires
+(`DRIFT: MonthlyCharges mean moved 64.8 -> 83.2, z=24.0` — reproduced in
+artifacts/demo/). Within days, the business dashboard also shows the
+churn-flag rate rising, since the model maps higher charges to higher risk.
+
+**Response:**
+1. On-call engineer checks the ingestion log and raw files: is it a data bug
+   (e.g. currency in cents) or a real-world change? Here: real price change.
+2. Short term: retention manager is warned that churn scores are inflated
+   and should not drive automatic offers until recalibrated.
+3. Retraining is triggered once enough post-change data is ingested; the
+   challenger is promoted only after passing the guardrail.
+4. Post-incident: add a schema/range validation on MonthlyCharges at
+   ingestion so unit-change bugs are caught before reaching the model.
+````
+
