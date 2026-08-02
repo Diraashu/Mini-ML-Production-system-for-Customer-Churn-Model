@@ -1,0 +1,38 @@
+{
+  "checked_file": "data/incoming/day_4_drifted.csv",
+  "n_rows": 1543,
+  "checks": [
+    {
+      "check": "nulls_tenure",
+      "value": 0
+    },
+    {
+      "check": "nulls_MonthlyCharges",
+      "value": 0
+    },
+    {
+      "check": "nulls_Contract",
+      "value": 0
+    },
+    {
+      "check": "mean_shift_tenure",
+      "train_mean": 32.37,
+      "new_mean": 32.52,
+      "z_score": 0.2
+    },
+    {
+      "check": "mean_shift_MonthlyCharges",
+      "train_mean": 64.76,
+      "new_mean": 83.15,
+      "z_score": 24.0
+    },
+    {
+      "check": "unseen_Contract",
+      "value": []
+    }
+  ],
+  "alerts": [
+    "DRIFT: MonthlyCharges mean moved 64.8 -> 83.2 (z=24.0)"
+  ],
+  "status": "ALERT"
+}

@@ -48,3 +48,16 @@ so the model is also exposed as an online FastAPI service. The API returns a
 prediction and model_version in ~X ms avg / ~Y ms p95 (200-request test),
 well within the sub-second budget for an agent-facing tool. The model loads
 once at startup, and requests reuse the in-memory pipeline.
+
+## Monitoring Plan
+
+| Layer | Metrics | Alert example | Who sees it |
+|---|---|---|---|
+| Infra | API latency (avg, p95), error rate, uptime | p95 > 500ms for 5 min, or error rate > 1% | ML/platform engineer |
+| Data / features | daily row count, missing values, mean/std shift vs training stats, new categories | ingested rows < 50% of daily average; feature mean shifts > 3 std errors | Data engineer |
+| Model / business | prediction rate (share flagged as churners), AUC on delayed labels, retention-offer acceptance | churn-flag rate doubles day-over-day; AUC on feedback < 0.78 | ML engineer + retention manager |
+
+Dashboards: an engineering dashboard (infra + data layers) and a business
+dashboard (churn-flag rate, campaign outcomes). Alerts go to the on-call
+engineer; business-metric alerts also go to the retention manager, since a
+sudden spike in flagged customers may mean a real problem OR a data bug.
