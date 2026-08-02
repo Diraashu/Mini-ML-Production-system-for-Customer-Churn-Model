@@ -1,3 +1,7 @@
 2026-08-01T15:31:05.386405 | ingested data/incoming\day_1.csv | 3000 rows | master now 3000 rows
 2026-08-01T15:31:05.562887 | ingested data/incoming\day_2.csv | 2500 rows | master now 5500 rows
 2026-08-01T15:31:05.713298 | ingested data/incoming\day_3.csv | 1543 rows | master now 7043 rows
+2026-08-02T09:54:42.426106 | ingested data/incoming\day_4_drifted.csv | 1543 rows | master now 8586 rows
+2026-08-02T10:01:03.244434 | ingested data/incoming\day_1.csv | 3000 rows | master now 3000 rows
+2026-08-02T10:01:03.378143 | ingested data/incoming\day_2.csv | 2500 rows | master now 5500 rows
+2026-08-02T10:01:03.568434 | ingested data/incoming\day_3.csv | 1543 rows | master now 7043 rows

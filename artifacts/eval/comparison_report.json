@@ -1,5 +1,5 @@
 {
-  "compared_at": "2026-08-01T23:10:01.953634",
+  "compared_at": "2026-08-02T10:02:28.289804",
   "baseline": {
     "model_type": "logistic_regression",
     "roc_auc": 0.8462,
