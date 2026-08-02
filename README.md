@@ -109,4 +109,6 @@ churn-flag rate rising, since the model maps higher charges to higher risk.
 4. Post-incident: add a schema/range validation on MonthlyCharges at
    ingestion so unit-change bugs are caught before reaching the model.
 ````
+## Architecture
 
+![Architecture](docs/architecture MLME.png)
